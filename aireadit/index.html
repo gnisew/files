@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI閱讀教練</title>
+<style>
+:root{--bg:#f2f7f6;--card:#fff;--ink:#1b2a47;--sub:#4a5a73;--line:#d3dedc;--teal:#1f7a72;--tealbg:#dff0ed;--mark:#ffd84d;--onmark:#1b2a47;--warn:#b3402a;--warnbg:#fdebe6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111b2b;--card:#1a2840;--ink:#eef3f8;--sub:#aebbd0;--line:#2f4263;--teal:#5fd0c4;--tealbg:#17383b;--warn:#ff9a82;--warnbg:#3b2420;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111b2b;--card:#1a2840;--ink:#eef3f8;--sub:#aebbd0;--line:#2f4263;--teal:#5fd0c4;--tealbg:#17383b;--warn:#ff9a82;--warnbg:#3b2420;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:640px;margin:0 auto;padding:16px}
+a{color:var(--teal);font-weight:700}
+h1{font-size:2.3rem;line-height:1.25;margin:.2em 0}
+h2{font-size:1.55rem;margin:.2em 0 .1em}
+h3{font-size:1.2rem;margin:0}
+p{margin:.4em 0}
+.sub{color:var(--sub);font-size:.9rem}
+.mark{background:linear-gradient(transparent 52%,var(--mark) 52%);color:var(--ink);padding:0 .1em}
+.view{display:none}.view.on{display:block}
+.hero{padding:20px 0 8px}
+.big{font-size:4rem;line-height:1}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.card.hl{border-color:var(--teal);background:var(--tealbg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:52px;padding:10px 18px;border-radius:14px;border:2px solid var(--teal);background:var(--teal);color:#fff;font:700 1.05rem/1.3 inherit;text-decoration:none;cursor:pointer}
+:root[data-theme="dark"] .btn,.dk .btn{color:#0e1a2a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#0e1a2a}}
+.btn.ghost{background:transparent;color:var(--teal)}
+.btn.full{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.chip{min-height:48px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 1rem/1.2 inherit;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--mark);border-color:var(--mark);color:var(--onmark)}
+details{background:var(--card);border:2px solid var(--line);border-radius:18px;margin:12px 0;overflow:hidden}
+summary{list-style:none;cursor:pointer;padding:16px;font-weight:700;font-size:1.15rem;display:flex;gap:12px;align-items:center;min-height:60px}
+summary::-webkit-details-marker{display:none}
+summary .ic{font-size:1.9rem}
+summary::after{content:"＋";margin-left:auto;color:var(--teal);font-size:1.4rem}
+details[open] summary::after{content:"－"}
+details .in{padding:0 16px 16px}
+details[open]{border-color:var(--teal)}
+.lk{display:block;padding:12px 14px;margin:8px 0;border-radius:12px;background:var(--tealbg);text-decoration:none;color:var(--ink);font-weight:600}
+.lk small{display:block;font-weight:400;color:var(--sub);font-size:.85rem}
+.lk b{color:var(--teal)}
+label{display:block;font-weight:700;margin:14px 0 4px}
+textarea,input,select{width:100%;font:inherit;font-size:1.05rem;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:92px}
+.out{white-space:pre-wrap;background:var(--bg);border:2px dashed var(--teal);border-radius:14px;padding:14px;font-size:1rem;line-height:1.6;margin:12px 0}
+.tool{display:flex;gap:12px}.tool .ic{font-size:2.2rem;line-height:1.2}
+.tag{display:inline-block;font-size:.8rem;background:var(--tealbg);color:var(--teal);border-radius:8px;padding:0 8px;margin:2px 4px 2px 0;font-weight:700}
+.step{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.step i{flex:none;width:38px;height:38px;border-radius:50%;background:var(--mark);color:var(--onmark);font:700 1.1rem/38px inherit;text-align:center;font-style:normal}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:12px;border:2px solid var(--line);border-radius:14px;margin:10px 0;background:var(--card);cursor:pointer;min-height:56px}
+.ck input{width:28px;height:28px;flex:none;margin-top:2px}
+.ck.done{border-color:var(--teal);background:var(--tealbg)}
+.q{width:100%;text-align:left;display:block;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px;margin:10px 0;font:inherit;font-size:1.05rem;cursor:pointer;min-height:56px}
+.q .a{display:none;margin-top:8px;font-weight:700}
+.q.show.ok{border-color:var(--teal)}.q.show.no{border-color:var(--warn);background:var(--warnbg)}
+.q.show .a{display:block}
+.prog{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.prog div{height:100%;width:0;background:var(--teal);transition:width .3s}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:2px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--sub);font-size:.8rem;font-weight:700;padding:4px 0;border-radius:12px;line-height:1.3}
+nav a .ic{display:block;font-size:1.6rem}
+nav a.on{color:var(--ink);background:var(--mark)}
+#toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.on{opacity:1}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+<script type="text/javascript" nonce="7a0a8eb8e55842e5b2f503a48ac" src="//local.adguard.org?ts=1795871800722&amp;type=content-script&amp;dmn=0aa28da7-db7d-4ad6-a055-474077e4ea3c.frame.claudeusercontent.com&amp;url=https%3A%2F%2F0aa28da7-db7d-4ad6-a055-474077e4ea3c.frame.claudeusercontent.com%2F_f%2F1795874277-38b3%2F_src%2Findex.html%3F__frame_t%3DuvyrlodUl5wxAv6OZtGk4G-e.42aca366-b952-4487-b08c-45655a0b19b9.ab773cca-fcf8-4521-b460-2b89c86c6578.1795877878&amp;app=chrome.exe&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1&amp;stealth=1&amp;st-dnt"></script><script type="text/javascript" nonce="7a0a8eb8e55842e5b2f503a48ac" src="//local.adguard.org?ts=1795871800722&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;type=user-script"></script></head>
+<body>
+<main>
+
+<section class="view on" id="start">
+  <div class="hero">
+    <div class="big">📚🤖</div>
+    <h1><span class="mark">AI閱讀教練</span></h1>
+    <p>讓 AI 幫孩子找書、讀書、聊書。<br>家長是主導的人，AI 是好用的工具。</p>
+    <div class="row">
+      <a class="btn" href="https://twgo.io/1129n" target="_blank" rel="noopener">📄 開啟講義 twgo.io/1129n</a>
+    </div>
+  </div>
+
+  <h2>今天要學會的 4 件事</h2>
+  <div class="card">
+    <div class="step"><i>1</i><div><h3>🪪 有帳號</h3><p class="sub">圖書館借閱證、電子書帳號</p></div></div>
+    <div class="step"><i>2</i><div><h3>🔎 會選書</h3><p class="sub">請 AI 推薦適合孩子的書</p></div></div>
+    <div class="step"><i>3</i><div><h3>💬 會問 AI</h3><p class="sub">說清楚目標、風格、參考資料</p></div></div>
+    <div class="step"><i>4</i><div><h3>🛡️ 用得安心</h3><p class="sub">保護隱私，家長把關</p></div></div>
+  </div>
+
+  <h2>我的學習進度</h2>
+  <div class="card hl">
+    <div class="prog"><div id="bar"></div></div>
+    <p id="ptext" class="sub">到「📮 信箱」「🧰 更多」勾選完成項目，進度會在這裡累積。</p>
+  </div>
+  <p class="sub">👇 點下方按鈕，依序操作。</p>
+  <div class="row"><a class="btn full" href="#accounts" data-go="accounts">先從圖書帳號開始 🪪</a></div>
+</section>
+
+<section class="view" id="accounts">
+  <h2>🪪 圖書帳號與電子書</h2>
+  <p class="sub">點開每一項，再點連結前往。</p>
+
+  <details open><summary><span class="ic">🏛️</span>第一步：借閱證與一證通</summary><div class="in">
+    <a class="lk" href="https://webpac.nthcc.gov.tw/" target="_blank" rel="noopener">1. 南投縣政府公共圖書館<small>查書、預約、續借</small></a>
+    <a class="lk" href="https://webpac.nthcc.gov.tw/webpac/agree_NLPI_CardUse.cfm" target="_blank" rel="noopener">2. 申請國資圖一證通<small>一個帳號，通用多個平台</small></a>
+    <a class="lk" href="https://allpass.nlpi.edu.tw/" target="_blank" rel="noopener">3. 國資圖一證通整合平台<small>登入後可進入各項服務</small></a>
+  </div></details>
+
+  <details><summary><span class="ic">✨</span>第二步：AI 幫你選書</summary><div class="in">
+    <a class="lk" href="https://ipac.nlpi.edu.tw/enjoyreadingv2/exclusive" target="_blank" rel="noopener">4. 國資圖 AI 為您選書單<small>依興趣產生專屬書單</small></a>
+    <a class="lk" href="https://docs.google.com/presentation/d/1djW4cZSBDzFOuPY50Qp9Y7RNYbS6WqIo9fyZBTcdLw8/edit?usp=sharing" target="_blank" rel="noopener">👀 看示範簡報<small>不會用時先看這個</small></a>
+    <a class="lk" href="https://oidcebook.nlpi.edu.tw/" target="_blank" rel="noopener">8. 教育雲電子書<small>也有 AI 選書功能</small></a>
+  </div></details>
+
+  <details><summary><span class="ic">📱</span>第三步：手機上讀電子書</summary><div class="in">
+    <a class="lk" href="https://ebook.nlpi.edu.tw/" target="_blank" rel="noopener">5. 國資圖電子書</a>
+    <a class="lk" href="https://nthccgov.ebook.hyread.com.tw/" target="_blank" rel="noopener">6. HyRead ebook 南投縣公共圖書館</a>
+    <a class="lk" href="https://lib.ebookservice.tw/ntc/" target="_blank" rel="noopener">7. 台灣雲端書庫＠南投</a>
+  </div></details>
+
+  <details><summary><span class="ic">🔤</span>PDF 還是 EPUB？點一下就知道</summary><div class="in">
+    <div class="row">
+      <button class="chip" data-fmt="pdf" aria-pressed="false">📄 PDF</button>
+      <button class="chip" data-fmt="epub" aria-pressed="false">📖 EPUB</button>
+    </div>
+    <div class="out" id="fmtout">選一個格式看看。</div>
+  </div></details>
+
+  <details><summary><span class="ic">🎬</span>影片與視聽</summary><div class="in">
+    <a class="lk" href="https://vod-nlpi-edu-tw.ers.nlpi.edu.tw/" target="_blank" rel="noopener">11. 國資圖線上視聽媒體中心</a>
+    <a class="lk" href="https://www.ptsplus.tv/zh" target="_blank" rel="noopener">12. 公視＋<small>紀錄片、兒少節目</small></a>
+  </div></details>
+</section>
+
+<section class="view" id="tools">
+  <h2>🤖 AI 工具箱</h2>
+  <p class="sub">先點下面的需求，看哪個工具最適合。</p>
+  <div class="row" id="filters">
+    <button class="chip" data-f="all" aria-pressed="true">全部</button>
+    <button class="chip" data-f="book" aria-pressed="false">📚 找書</button>
+    <button class="chip" data-f="talk" aria-pressed="false">💬 對話</button>
+    <button class="chip" data-f="draw" aria-pressed="false">🎨 繪圖</button>
+    <button class="chip" data-f="web" aria-pressed="false">🌐 做網站</button>
+    <button class="chip" data-f="data" aria-pressed="false">🗂️ 整理資料</button>
+  </div>
+  <div id="toollist"></div>
+</section>
+
+<section class="view" id="chat">
+  <h2>💬 跟 AI 好好說話</h2>
+  <p class="sub">你是使用工具的人，不是向 AI 乞求的人。</p>
+
+  <div class="card hl">
+    <h3>🎯 提示詞小幫手</h3>
+    <p class="sub">填三格，自動組成一段好問題。可用手機語音輸入，🎤 碎碎念也行。</p>
+    <label for="g">1. 目標：要做什麼？為什麼？</label>
+    <textarea id="g" placeholder="例：孩子三年級，不愛閱讀，想找他有興趣的書"></textarea>
+    <label for="s">2. 風格：給誰用？有什麼限制？</label>
+    <textarea id="s" placeholder="例：給家長看，簡短清楚，用台灣常用中文，列 5 本"></textarea>
+    <label for="r">3. 參考：補充資料或範例</label>
+    <textarea id="r" placeholder="例：他喜歡恐龍和昆蟲，讀過《好餓的毛毛蟲》"></textarea>
+    <div class="row">
+      <button class="chip" id="ex">✏️ 填入範例</button>
+      <button class="chip" id="clr">🧹 清除</button>
+    </div>
+    <div class="out" id="po">（填寫上面三格，這裡會出現提示詞）</div>
+    <button class="btn full" id="cp">📋 複製，貼到 AI 工具</button>
+  </div>
+
+  <div class="card">
+    <h3>📖 選書問題產生器</h3>
+    <label>孩子的年齡</label>
+    <div class="row" id="age">
+      <button class="chip" aria-pressed="true">幼兒園</button><button class="chip" aria-pressed="false">國小低年級</button><button class="chip" aria-pressed="false">國小中年級</button><button class="chip" aria-pressed="false">國小高年級</button><button class="chip" aria-pressed="false">國中</button>
+    </div>
+    <label>興趣（可多選）</label>
+    <div class="row" id="int">
+      <button class="chip" aria-pressed="false">🦖 恐龍</button><button class="chip" aria-pressed="false">🚀 太空</button><button class="chip" aria-pressed="false">🐶 動物</button><button class="chip" aria-pressed="false">⚽ 運動</button><button class="chip" aria-pressed="false">🕵️ 偵探</button><button class="chip" aria-pressed="false">🍳 美食</button><button class="chip" aria-pressed="false">🎨 藝術</button>
+    </div>
+    <label>想要</label>
+    <div class="row" id="goal">
+      <button class="chip" aria-pressed="true">親子共讀</button><button class="chip" aria-pressed="false">自己讀</button><button class="chip" aria-pressed="false">提起興趣</button>
+    </div>
+    <div class="out" id="bo"></div>
+    <button class="btn full" id="bcp">📋 複製選書問題</button>
+    <p class="sub">💡 貼到 Google AI 模式、ChatGPT、Claude 或 Gemini，再去圖書館 App 查有沒有這些書。</p>
+  </div>
+
+  <div class="card">
+    <h3>🛡️ 注意事項</h3>
+    <p class="sub">點點看：這樣可以貼給 AI 嗎？</p>
+    <button class="q ok" data-ans="✅ 可以。這是公開資訊。">📕 書名與作者</button>
+    <button class="q no" data-ans="⚠️ 先去除。改用「小明」「某國小」代替。">👧 孩子的全名與學校班級</button>
+    <button class="q ok" data-ans="✅ 可以，先去掉姓名再貼。">✍️ 孩子的作文（已去掉名字）</button>
+    <button class="q no" data-ans="⚠️ 不要貼。身分證、地址、電話都不給 AI。">🏠 住家地址與電話</button>
+    <div class="card" style="margin-top:16px">
+      <p><b>小技巧</b></p>
+      <p>👀 用旁觀者角度敘述：「有個三年級孩子……」</p>
+      <p>🔁 回答不滿意？換個帳號或工具再問一次。</p>
+      <p>🤝 不必客氣到卑微，也不要粗俗無禮。</p>
+      <p>📷 可拍照、截圖，或用 Google 智慧鏡頭（<a href="https://play.google.com/store/apps/details?id=com.google.ar.lens&hl=zh_TW" target="_blank" rel="noopener">Android</a>／<a href="https://apps.apple.com/tw/app/google/id284815942" target="_blank" rel="noopener">iPhone</a>）當作參考資料。</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="mail">
+  <h2>📮 建立專屬 Gmail</h2>
+  <p class="sub">用來登入 AI 工具，也方便「換帳號」。完成一項勾一項。</p>
+  <label class="ck"><input type="checkbox" data-k="m1"><span>📱 在手機開 Gmail App，建立新帳號</span></label>
+  <label class="ck"><input type="checkbox" data-k="m2"><span>🔤 名稱用字母和數字。閩南語、客語原拼音比較不易重複</span></label>
+  <label class="ck"><input type="checkbox" data-k="m3"><span>🔑 密碼用大小寫字母，加一串有意義的數字</span></label>
+  <label class="ck"><input type="checkbox" data-k="m4"><span>📝 把帳號寫在安全的地方，不要告訴別人</span></label>
+
+  <h2 style="margin-top:28px">🌐 瀏覽器小設定</h2>
+  <label class="ck"><input type="checkbox" data-k="b1"><span>📲 把常用網站「新增捷徑至螢幕」</span></label>
+  <label class="ck"><input type="checkbox" data-k="b2"><span>🧱 安裝 AdGuard，減少廣告干擾</span></label>
+  <label class="ck"><input type="checkbox" data-k="b3"><span>🧭 試試 Edge 瀏覽器</span></label>
+  <button class="btn ghost full" id="rst">重新開始勾選</button>
+</section>
+
+<section class="view" id="more">
+  <h2>🧰 更多資源</h2>
+  <details open><summary><span class="ic">🗃️</span>圖書分類</summary><div class="in">
+    <a class="lk" href="https://zh.wikipedia.org/zh-tw/%E4%B8%AD%E6%96%87%E5%9C%96%E6%9B%B8%E5%88%86%E9%A1%9E%E6%B3%95" target="_blank" rel="noopener">中文圖書分類法<small>認得書背標籤，更快找到書</small></a>
+    <a class="lk" href="https://docs.google.com/spreadsheets/d/1HHuxD89t1XfMS7QmVoFtzXuKbrTrzsAP5uBtnFd0SYA/edit?usp=sharing" target="_blank" rel="noopener">繪本簡要分類<small>親子共讀選繪本</small></a>
+  </div></details>
+  <details open><summary><span class="ic">🏅</span>閱讀與認證</summary><div class="in">
+    <a class="lk" href="https://read.tc.edu.tw/" target="_blank" rel="noopener">台中市閱讀認證</a>
+    <a class="lk" href="https://www.mdnkids.com/" target="_blank" rel="noopener">國語日報</a>
+    <a class="lk" href="https://news.pts.org.tw/" target="_blank" rel="noopener">公視新聞</a>
+  </div></details>
+  <div class="card hl">
+    <h3>🏠 回家功課</h3>
+    <p>用提示詞小幫手，幫孩子問出下週的 3 本書。</p>
+    <a class="btn full" href="https://twgo.io/1129n" target="_blank" rel="noopener">📄 回到講義</a>
+  </div>
+</section>
+</main>
+
+<nav aria-label="主選單">
+  <a href="#start" data-go="start" class="on"><span class="ic">🏠</span>首頁</a>
+  <a href="#accounts" data-go="accounts"><span class="ic">🪪</span>帳號</a>
+  <a href="#tools" data-go="tools"><span class="ic">🤖</span>工具</a>
+  <a href="#chat" data-go="chat"><span class="ic">💬</span>對話</a>
+  <a href="#mail" data-go="mail"><span class="ic">📮</span>信箱</a>
+  <a href="#more" data-go="more"><span class="ic">🧰</span>更多</a>
+</nav>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('✅ 已複製')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('✅ 已複製')}catch(x){toast('請長按文字自行複製')}a.remove()}};
+
+/* 分頁 */
+const views=['start','accounts','tools','chat','mail','more'];
+function show(id){if(!views.includes(id))id='start';$$('.view').forEach(v=>v.classList.toggle('on',v.id===id));$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.go===id));window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$$('[data-go]').forEach(a=>a.addEventListener('click',()=>setTimeout(()=>show(a.dataset.go),0)));
+show(location.hash.slice(1));
+
+/* PDF / EPUB */
+const fmt={pdf:'📄 PDF 無法重新排版。字會很小，要一直用手指放大。比較適合平板、電腦、大螢幕。',epub:'📖 EPUB 可以重新排版。字體可放大，自動換行。手機小螢幕也好讀。'};
+$$('[data-fmt]').forEach(b=>b.onclick=()=>{$$('[data-fmt]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#fmtout').textContent=fmt[b.dataset.fmt]});
+
+/* 工具 */
+const tools=[
+ {n:'Google 查詢 AI 模式',u:'https://www.google.com/',i:'🔎',d:'推薦主題書、相似書、找出書',t:['book']},
+ {n:'ChatGPT（切擊批踢）',u:'https://chatgpt.com/zh-TW/',i:'💚',d:'繪圖、解題、對話、做網站、文書',t:['talk','draw','web']},
+ {n:'Claude（克勞德）',u:'https://claude.ai/',i:'🧡',d:'對話、解題、做網站、文書、學語言',t:['talk','web']},
+ {n:'Gemini（這麼耐）',u:'https://gemini.google.com/',i:'💎',d:'繪圖、解題、寫歌、做網站、做報告，還能整合信件與日曆',t:['talk','draw','web']},
+ {n:'Gemini Notebook',u:'https://notebook.google.com/',i:'📓',d:'可靠資料檢索、彙整資料、心智圖、簡報、語音摘要',t:['data','book']}
+];
+let cur='all';
+function drawTools(){$('#toollist').innerHTML=tools.filter(x=>cur==='all'||x.t.includes(cur)).map(x=>`<div class="card tool"><div class="ic">${x.i}</div><div><h3>${x.n}</h3><p class="sub">${x.d}</p><a class="btn ghost" href="${x.u}" target="_blank" rel="noopener">前往</a></div></div>`).join('')}
+$$('#filters .chip').forEach(b=>b.onclick=()=>{cur=b.dataset.f;$$('#filters .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawTools()});
+drawTools();
+
+/* 提示詞小幫手 */
+function build(){const g=$('#g').value.trim(),s=$('#s').value.trim(),r=$('#r').value.trim();
+ if(!g&&!s&&!r){$('#po').textContent='（填寫上面三格，這裡會出現提示詞）';return ''}
+ const t=['【目標】'+(g||'（請補上）'),'【風格】'+(s||'簡潔清楚，使用台灣常用中文，避免歐化句型'),r?'【參考】'+r:''].filter(Boolean).join('\n');
+ $('#po').textContent=t;return t}
+['#g','#s','#r'].forEach(i=>$(i).addEventListener('input',build));
+$('#ex').onclick=()=>{$('#g').value='孩子國小三年級，不太愛閱讀，我想幫他找有興趣的書，親子共讀。';$('#s').value='給家長看。列出 5 本，每本一句話說明為什麼適合，並告訴我可以怎麼開頭聊。';$('#r').value='他喜歡恐龍和昆蟲，讀過《好餓的毛毛蟲》。';build()};
+$('#clr').onclick=()=>{['#g','#s','#r'].forEach(i=>$(i).value='');build()};
+$('#cp').onclick=()=>{const t=build();t?copy(t):toast('請先填寫內容')};
+
+/* 選書 */
+function single(id){$$(id+' .chip').forEach(b=>b.onclick=()=>{$$(id+' .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));book()})}
+single('#age');single('#goal');
+$$('#int .chip').forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');book()});
+const sel=id=>$$(id+' .chip[aria-pressed="true"]').map(b=>b.textContent.replace(/^\S+\s/,'').trim());
+function book(){const a=sel('#age')[0],it=sel('#int'),g=sel('#goal')[0];
+ const t=`請推薦 5 本適合${a}孩子的書。\n興趣：${it.length?it.join('、'):'不限'}。\n用途：${g}。\n請列出書名、作者、一句話推薦理由，以及讀完可以問孩子的一個問題。請使用台灣出版的繁體中文書。`;
+ $('#bo').textContent=t;return t}
+book();$('#bcp').onclick=()=>copy(book());
+
+/* 隱私小測 */
+$$('.q').forEach(q=>q.addEventListener('click',()=>{const f=q.querySelector('.a');if(!f){q.insertAdjacentHTML('beforeend','<div class="a"></div>');q.querySelector('.a').textContent=q.dataset.ans}q.classList.add('show')}));
+
+/* 勾選進度 */
+const keys=$$('[data-k]'),KEY='ai-coach-ck';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function prog(){const n=keys.filter(k=>k.checked).length;$('#bar').style.width=(n/keys.length*100)+'%';$('#ptext').textContent=n?`已完成 ${n}／${keys.length} 項${n===keys.length?' 🎉 太棒了！':''}`:'到「📮 信箱」勾選完成項目，進度會在這裡累積。';keys.forEach(k=>k.parentElement.classList.toggle('done',k.checked))}
+keys.forEach(k=>{k.checked=!!saved[k.dataset.k];k.addEventListener('change',()=>{saved[k.dataset.k]=k.checked;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}prog()})});
+$('#rst').onclick=()=>{keys.forEach(k=>k.checked=false);saved={};try{localStorage.removeItem(KEY)}catch(e){}prog()};
+prog();
+</script>
+</body>
+</html>
