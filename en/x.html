@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>聖誕節英文遊樂園</title>
+<meta name="claude:search" content="給小學一年級的聖誕節英文互動教學網頁，約40分鐘一節課。有字卡、聽音選圖、看圖選字、配對、填缺字母五種遊戲，用圖片和英文發音學 tree、bell、deer、gift、star 等十個聖誕單字。像單字學習遊戲或兒童英語教材。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap">
+<style>
+:root{--bg:#16324f;--card:#fffdf7;--ink:#26323f;--red:#c8312f;--green:#2f7a52;--gold:#f2b632;--soft:#eaf2ec;--line:#d9e3da;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#fffdf7;--ink:#26323f}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg) radial-gradient(circle at 20% 10%,#ffffff18 2px,transparent 3px) 0 0/90px 90px;color:var(--ink);font-family:"Fredoka","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 6px;color:#fff;max-width:880px;margin:auto}
+h1{font-size:clamp(20px,5vw,30px);margin:0}
+.score{background:var(--gold);color:#3b2b00;border-radius:99px;padding:6px 14px;font-weight:700;font-size:20px;white-space:nowrap}
+nav{display:flex;gap:6px;overflow-x:auto;padding:6px 16px;max-width:880px;margin:auto}
+nav button{flex:0 0 auto;border:2px solid #ffffff55;background:transparent;color:#fff;border-radius:14px;padding:6px 12px;font:inherit;font-size:15px;cursor:pointer;line-height:1.2}
+nav button small{display:block;font-size:11px;opacity:.8}
+nav button.on{background:#fff;color:var(--bg);border-color:#fff}
+main{max-width:880px;margin:8px auto 24px;padding:0 12px}
+#stage{background:var(--card);border-radius:24px;padding:20px 16px;min-height:430px;text-align:center;box-shadow:0 8px 0 #0003}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.big{font-size:clamp(90px,24vw,150px);line-height:1.1}
+.word{font-size:clamp(40px,11vw,68px);font-weight:700;color:var(--red);margin:4px 0}
+.zh{font-size:24px;color:var(--green);margin-bottom:10px}
+.btn{border:0;border-radius:16px;padding:12px 20px;font:inherit;font-size:20px;font-weight:700;cursor:pointer;background:var(--green);color:#fff;margin:6px;min-height:48px}
+.btn.red{background:var(--red)}.btn.gold{background:var(--gold);color:#3b2b00}.btn.gray{background:#8a98a6}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.opt{border:3px solid var(--line);background:#fff;border-radius:18px;min-height:96px;font:inherit;font-size:clamp(28px,8vw,44px);font-weight:700;cursor:pointer;color:var(--ink)}
+.opt.emo{font-size:clamp(54px,15vw,84px)}
+.opt.ok{background:#bfe8cd;border-color:var(--green)}
+.opt.bad{background:#f8c9c6;border-color:var(--red);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.dots{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.d{background:var(--gold)}.dots i.c{background:var(--green)}
+.hint{color:#5b6b78;font-size:17px;margin:4px 0}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mc{aspect-ratio:1;border:3px solid var(--green);border-radius:16px;background:var(--green);color:transparent;font:inherit;font-size:clamp(34px,9vw,56px);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:2px}
+.mc.w{font-size:clamp(18px,5vw,32px)}
+.mc.up{background:#fff;color:var(--red);border-color:var(--gold)}
+.mc.done{background:#bfe8cd;color:var(--ink);border-color:var(--green)}
+.tl{list-style:none;padding:0;margin:14px auto;max-width:520px;text-align:left}
+.tl li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:2px dashed var(--line);font-size:20px}
+.tl b{background:var(--soft);color:var(--green);border-radius:10px;padding:2px 10px;min-width:64px;text-align:center}
+.tl span{font-size:30px}
+.blank{display:inline-block;min-width:1.1em;border-bottom:5px solid var(--red);color:var(--green)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><h1>🎄 聖誕節英文遊樂園</h1><div class="score">⭐ <span id="sc">0</span></div></header>
+<nav id="nav"></nav>
+<main><div id="stage"></div></main>
+<script>
+const W=[
+{w:'tree',z:'聖誕樹',e:'🎄'},{w:'bell',z:'鈴鐺',e:'🔔'},{w:'deer',z:'鹿',e:'🦌'},
+{w:'gift',z:'禮物',e:'🎁'},{w:'star',z:'星星',e:'⭐'},{w:'snow',z:'雪',e:'❄️'},
+{w:'Santa',z:'聖誕老公公',e:'🎅'},{w:'sock',z:'襪子',e:'🧦'},
+{w:'cookie',z:'餅乾',e:'🍪'},{w:'candle',z:'蠟燭',e:'🕯️'}];
+const TABS=[['home','首頁',''],['cards','字卡',''],['listen','聽音選圖',''],['pick','看圖選字',''],['match','配對',''],['blank','填字母','']];
+const ORDER=TABS.slice(1).map(t=>t[0]);
+const $=s=>document.querySelector(s),st=$('#stage');
+let stars=0,voice=null;
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+function star(){stars++;$('#sc').textContent=stars}
+function sfx(ok){try{const c=sfx.c||(sfx.c=new AudioContext()),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type=ok?'sine':'square';o.frequency.value=ok?880:200;g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.3);o.start();o.stop(c.currentTime+.3)}catch(e){}}
+function loadVoice(){const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));voice=v.find(x=>/US/.test(x.lang))||v[0]||null}
+if('speechSynthesis' in window){loadVoice();speechSynthesis.onvoiceschanged=loadVoice}
+function say(t,r=.6){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=r;if(voice)u.voice=voice;speechSynthesis.speak(u)}
+
+$('#nav').innerHTML=TABS.map(t=>`<button data-k="${t[0]}">${t[1]}${t[2]?`<small>${t[2]}</small>`:''}</button>`).join('');
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)};
+function show(k){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));window[k==='home'?'home':k]();scrollTo(0,0)}
+
+function home(){
+ st.innerHTML=`<div class="big" style="font-size:90px">🎅🦌</div>
+ <h2 style="margin:4px 0">Merry Christmas!</h2>
+ <p class="hint">記得打開聲音 🔊</p>
+ <button class="btn red" id="go">開始玩 🎁</button>`;
+ $('#go').onclick=()=>{say('Merry Christmas');show('cards')};
+}
+
+let ci=0;
+function cards(){
+ const c=W[ci];
+ st.innerHTML=`<p class="hint">${ci+1} / ${W.length}</p><div class="big">${c.e}</div>
+ <div class="word">${c.w}</div><div class="zh">${c.z}</div>
+ <button class="btn gold" id="a">🔊 聽</button><button class="btn gray" id="b">🐢 慢慢聽</button>
+ <div><button class="btn" id="p">◀ 上一個</button><button class="btn" id="n">下一個 ▶</button></div>`;
+ $('#a').onclick=()=>say(c.w,.6);$('#b').onclick=()=>say(c.w,.4);
+ $('#p').onclick=()=>{ci=(ci+W.length-1)%W.length;cards()};
+ $('#n').onclick=()=>{ci++;if(ci>=W.length){ci=0;finish('cards');return}cards()};
+ say(c.w);
+}
+
+function rest(kind,all){
+ st.innerHTML=`<div class="big">👏</div><h2 style="font-size:34px;margin:0">第 1 段完成！</h2><p class="hint">休息一下，再玩第 2 段（4 題）</p><button class="btn red" id="r2">繼續第 2 段 ▶</button>`;
+ say('Good job');
+ $('#r2').onclick=()=>quiz(kind,all,1);
+}
+
+function quiz(kind,all,part=0){
+ all=all||shuffle(W).slice(0,8);const qs=all.slice(part*4,part*4+4);let i=0,first=true;
+ const dots=()=>`<div class="dots">${qs.map((_,j)=>`<i class="${j<i?'c':j===i?'d':''}"></i>`).join('')}</div>`;
+ function next(){
+  if(i>=qs.length){if(part===0)return rest(kind,all);return finish(kind)}
+  first=true;const q=qs[i],others=shuffle(W.filter(x=>x!==q)).slice(0,2);
+  let top,opts,cls='',ok;
+  if(kind==='listen'){top=`<p class="hint">聽一聽，是哪一張圖？</p><button class="btn gold" id="snd" style="font-size:34px">🔊 再聽一次</button>`;
+   opts=shuffle([q,...others]).map(x=>[x.e,x===q]);cls='emo'}
+  else if(kind==='pick'){top=`<div class="big">${q.e}</div><p class="hint">這是哪一個單字？</p>`;
+   opts=shuffle([q,...others]).map(x=>[x.w,x===q])}
+  else{const L=q.w.toLowerCase(),k=1+Math.floor(Math.random()*(L.length-1)),ch=L[k];
+   const ls=new Set([ch]);while(ls.size<2)ls.add('abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random()*26)]);
+   top=`<div class="big" style="font-size:clamp(80px,20vw,120px)">${q.e}</div>
+   <div class="word" id="wd">${L.slice(0,k)}<span class="blank" id="bl">&nbsp;</span>${L.slice(k+1)}</div>
+   <button class="btn gold" id="snd">🔊 聽</button><p class="hint">哪一個字母不見了？</p>`;
+   opts=shuffle([...ls]).map(x=>[x,x===ch]);q.ch=ch}
+  st.innerHTML=`${dots()}${top}<div class="opts" style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map((o,j)=>`<button class="opt ${cls}" data-j="${j}">${o[0]}</button>`).join('')}</div>`;
+  const s=$('#snd');if(s)s.onclick=()=>say(q.w);
+  if(kind!=='pick')say(q.w);
+  st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+   const good=opts[b.dataset.j][1];
+   if(good){sfx(true);b.classList.add('ok');if(first)star();if(kind==='blank')$('#bl').textContent=q.ch;
+    st.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+    say(q.w);i++;setTimeout(next,1800)}
+   else{sfx(false);first=false;b.classList.add('bad');b.disabled=true}
+  });
+ }
+ next();
+}
+function listen(){quiz('listen')}
+function pick(){quiz('pick')}
+function blank(){quiz('blank')}
+
+function match(mode){
+ if(!mode){st.innerHTML=`<h2 style="margin:6px 0">選一種配對</h2><button class="btn" style="display:block;margin:12px auto;width:80%;max-width:320px" data-m="ee">🖼️ 圖 + 圖</button><button class="btn" style="display:block;margin:12px auto;width:80%;max-width:320px" data-m="ww">🔤 字 + 字</button><button class="btn" style="display:block;margin:12px auto;width:80%;max-width:320px" data-m="ew">🧩 圖 + 字</button>`;st.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>match(b.dataset.m));return}
+ clearInterval(match.tm);
+ const HT={ee:'找出兩張一樣的圖，點圖會唸出來',ww:'找出兩個一樣的字，點字會唸出來',ew:'找出圖片和單字一對，答對才會唸出來'};
+ const T=mode==='ee'?['e','e']:mode==='ww'?['w','w']:['e','w'];
+ const ws=shuffle(W).slice(0,4);
+ const cs=shuffle(ws.flatMap(x=>[{x,t:T[0]},{x,t:T[1]}]));
+ let sel=null,lock=false,found=0,sec=0;
+ st.innerHTML=`<p class="hint">⏱️ <b id="tm">0</b> 秒</p><p class="hint">${HT[mode]}</p><div class="grid4">${cs.map((c,j)=>`<button class="mc ${c.t==='w'?'w':''}" data-j="${j}">${c.t==='e'?c.x.e:c.x.w}</button>`).join('')}</div>`;
+ match.tm=setInterval(()=>{const t=$('#tm');if(t)t.textContent=++sec;else clearInterval(match.tm)},1000);
+ st.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{
+  if(lock||b.classList.contains('up')||b.classList.contains('done'))return;
+  const c=cs[b.dataset.j];b.classList.add('up');if(mode!=='ew')say(c.x.w);
+  if(!sel){sel=b;return}
+  const p=cs[sel.dataset.j];
+  if(p.x===c.x){sfx(true);star();if(mode==='ew')say(c.x.w);[sel,b].forEach(m=>{m.classList.remove('up');m.classList.add('done')});sel=null;
+   if(++found===4){clearInterval(match.tm);setTimeout(()=>finish('match',`<p class="hint">🏆 用了 ${sec} 秒完成！</p>`),2200)}}
+  else{sfx(false);lock=true;const a=sel;sel=null;setTimeout(()=>{a.classList.remove('up');b.classList.remove('up');lock=false},1100)}
+ });
+}
+
+function finish(k,extra=''){
+ const nx=ORDER[ORDER.indexOf(k)+1];
+ st.innerHTML=`<div class="big">🎉</div><h2 style="font-size:34px;margin:0">太棒了！</h2>
+ ${extra}<p class="hint">你現在有 ⭐ ${stars} 顆星星</p>
+ <button class="btn red" id="again">再玩一次 🔁</button>
+ ${nx?`<button class="btn" id="nxt">下一個遊戲 ▶</button>`:`<button class="btn gold" id="home">回到課程流程 🏠</button>`}`;
+ say('Great job');
+ $('#again').onclick=()=>{ci=0;show(k)};
+ if(nx)$('#nxt').onclick=()=>show(nx);else $('#home').onclick=()=>show('home');
+}
+show('home');
+</script>
+</body>
+</html>
