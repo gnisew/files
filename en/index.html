@@ -1,0 +1,583 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Favorite subject practice</title>
+<meta name="claude:search" content="Interactive English practice page for children learning school subject words (art, Chinese, English, math, music, PE, science, social studies) and the sentence 'What's your favorite subject? My favorite subject is ...'. Slow-speed pronunciation, flashcards, a multiple-choice quiz and a bingo game. Bright, friendly classroom look.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: one centered column, sticky tab bar, a single active panel at a time. */
+:root{
+  --bg:#f3f8fc; --surface:#ffffff; --ink:#1d2b3a; --muted:#5d7083;
+  --line:#d5e2ee; --accent:#e5456b; --accent-soft:#fde3ea; --blue:#1f7ac4; --blue-soft:#dcedfa;
+  --good:#1f9d63; --good-soft:#d9f4e6; --bad:#d4402f; --bad-soft:#fde0db; --sun:#f5b21b;
+  --display:'Baloo 2','Noto Sans TC',system-ui,sans-serif; --body:'Noto Sans TC',system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101a24; --surface:#18262f; --ink:#e8f0f7; --muted:#9bb0c3; --line:#2b3f50;
+  --accent:#ff7a98; --accent-soft:#3a2230; --blue:#6bb8f2; --blue-soft:#1b3347;
+  --good:#52d495; --good-soft:#18382b; --bad:#ff8b7a; --bad-soft:#3d2321; --sun:#f5c24d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101a24; --surface:#18262f; --ink:#e8f0f7; --muted:#9bb0c3; --line:#2b3f50;
+  --accent:#ff7a98; --accent-soft:#3a2230; --blue:#6bb8f2; --blue-soft:#1b3347;
+  --good:#52d495; --good-soft:#18382b; --bad:#ff8b7a; --bad-soft:#3d2321; --sun:#f5c24d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:760px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{padding-top:20px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.1;margin:0;text-wrap:balance}
+h1 span{color:var(--accent)}
+.sub{color:var(--muted);margin:6px 0 0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 0 10px;margin-top:8px;
+  display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;min-width:0;padding-bottom:2px}
+.tab{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+:root[data-theme="dark"] .tab[aria-selected="true"]{color:#0b1620}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tab[aria-selected="true"]{color:#0b1620}}
+.speed{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
+.speed select{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:5px 8px;font:inherit;font-weight:700}
+.notice{margin:12px 0 0;padding:10px 14px;background:var(--bad-soft);border-radius:12px;font-size:.9rem}
+main{padding-top:20px}
+.panel[hidden]{display:none}
+h2{font-family:var(--display);font-size:1.5rem;margin:0 0 4px}
+.hint{color:var(--muted);margin:0 0 16px}
+
+/* learn */
+.sentence{background:var(--accent-soft);border-radius:16px;padding:16px 18px;margin-bottom:22px}
+.sentence .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.sentence .q{font-family:var(--display);font-weight:600;font-size:1.25rem}
+.sentence .a{font-family:var(--display);font-weight:600;font-size:1.25rem}
+.sentence .a u{color:var(--accent);text-decoration-thickness:3px;text-underline-offset:4px;font-weight:800}
+.spk{border:0;background:var(--surface);border-radius:999px;width:42px;height:42px;display:inline-grid;place-items:center;flex:none;
+  box-shadow:0 0 0 2px var(--line) inset;font-size:1.15rem}
+.spk:hover{box-shadow:0 0 0 2px var(--accent) inset}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.vcard{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px 10px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.vcard .pic{font-size:3rem;line-height:1.1}
+.vcard .en{font-family:var(--display);font-weight:800;font-size:1.3rem;line-height:1.2}
+.vcard .zh{color:var(--muted);font-size:.9rem}
+.vcard .btns{display:flex;gap:6px;margin-top:8px}
+.mini{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700}
+.mini:hover{border-color:var(--blue);color:var(--blue)}
+.pic-wrap{display:inline-grid;place-items:center;width:86px;height:86px;border-radius:50%;margin-bottom:4px}
+.practice{margin-top:22px;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:16px}
+.practice h3{margin:0 0 10px;font-family:var(--display);font-size:1.15rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 12px;font-weight:700}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.say{font-family:var(--display);font-size:1.3rem;font-weight:600}
+.say b{color:var(--accent)}
+.primary{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700}
+:root[data-theme="dark"] .primary{color:#2a0f18}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .primary{color:#2a0f18}}
+.ghost{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 16px;font-weight:700}
+.ghost:hover{border-color:var(--blue)}
+
+/* flashcards */
+.fc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;color:var(--muted);font-size:.95rem}
+.card-btn{display:block;width:100%;background:none;border:0;padding:0;perspective:1000px}
+.card{position:relative;height:300px;transform-style:preserve-3d;transition:transform .45s}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;background:var(--surface);border:3px solid var(--line);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;text-align:center}
+.face.back{transform:rotateY(180deg);border-color:var(--accent);background:var(--accent-soft)}
+.face .pic{font-size:6rem;line-height:1}
+.face .en{font-family:var(--display);font-weight:800;font-size:3rem;line-height:1.1}
+.face .zh{color:var(--muted);font-size:1.1rem}
+.face .tap{color:var(--muted);font-size:.85rem}
+.face .ex{font-family:var(--display);font-size:1.1rem;font-weight:600}
+.fc-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.fc-actions button{min-width:110px}
+.know{border:0;background:var(--good);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700}
+.again{border:0;background:var(--sun);color:#2a1d00;border-radius:12px;padding:10px 18px;font-weight:700}
+.prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+
+/* quiz */
+.qbox{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:20px}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:.95rem;margin-bottom:10px}
+.qprompt{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;margin-bottom:16px;min-height:110px;justify-content:center}
+.qprompt .pic{font-size:4.5rem;line-height:1}
+.qprompt .t{font-family:var(--display);font-weight:600;font-size:1.3rem;text-wrap:balance}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:14px 10px;font-family:var(--display);font-weight:600;font-size:1.1rem;min-height:56px;text-wrap:balance}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.ok{background:var(--good-soft);border-color:var(--good)}
+.opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.fb{min-height:28px;text-align:center;font-weight:700;margin-top:12px}
+.result{text-align:center;padding:10px 0}
+.result .score{font-family:var(--display);font-weight:800;font-size:3.2rem;color:var(--accent);line-height:1}
+.result ul{list-style:none;padding:0;margin:14px 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.result li{background:var(--bad-soft);border-radius:10px;padding:4px 12px;font-weight:700}
+
+/* bingo */
+.bingo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:480px;margin:0 auto}
+.bcell{aspect-ratio:1;border:3px solid var(--line);background:var(--surface);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;padding:4px;min-width:0}
+.bcell .pic{font-size:clamp(1.9rem,9vw,3rem);line-height:1}
+.bcell .en{font-family:var(--display);font-weight:600;font-size:clamp(.8rem,3.4vw,1.05rem);line-height:1.15;text-align:center}
+.bcell.marked{background:var(--good-soft);border-color:var(--good)}
+.bcell.marked::after{content:"✓";position:absolute;top:2px;right:8px;color:var(--good);font-weight:800;font-size:1.3rem}
+.bcell.free{background:var(--accent-soft);border-color:var(--accent);cursor:default}
+.bcell.line{box-shadow:0 0 0 4px var(--sun)}
+.bcell.wrong{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.caller{background:var(--blue-soft);border-radius:16px;padding:14px 16px;margin:0 auto 16px;max-width:480px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.caller p{margin:0;flex:1 1 200px;min-width:0}
+.bstatus{text-align:center;margin-top:14px;font-weight:700;min-height:28px}
+
+/* sentence B */
+.sb-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.sb-row .who{font-size:1.8rem}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.kid{border:3px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.kid.sel{border-color:var(--blue);background:var(--blue-soft)}
+.kid.ok{border-color:var(--good);background:var(--good-soft)}
+.kid.no{border-color:var(--bad);background:var(--bad-soft)}
+.kid .face2{font-size:2.4rem;line-height:1}
+.kid .nm{font-family:var(--display);font-weight:800;font-size:1.05rem}
+.kid .slot{width:56px;height:56px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;font-size:2rem;background:var(--bg)}
+.kid .slot.full{border-style:solid}
+.kid .num{display:inline-flex;align-items:center;gap:6px}
+.pool{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.pool button{width:68px;height:68px;border:2px solid var(--line);background:var(--surface);border-radius:14px;font-size:2.2rem;line-height:1}
+.pool button:hover{border-color:var(--blue)}
+.pool button.used{opacity:.4}
+.gf{display:grid;gap:12px}
+.gfline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-family:var(--display);font-weight:600;font-size:1.2rem}
+.gfline select{border:2px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:10px;padding:4px 8px;font:inherit;font-weight:800}
+/* helpers */
+.helpers{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.helper{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:16px;color:inherit;text-decoration:none}
+.helper:hover{border-color:var(--accent)}
+.helper b{font-family:var(--display);font-size:1.25rem}
+.helper span{color:var(--muted);font-size:.92rem}
+.helper em{font-style:normal;color:var(--accent);font-weight:700;margin-top:4px}
+.url{font-size:.78rem;color:var(--muted);word-break:break-all}
+@media (max-width:440px){.opts{grid-template-columns:1fr}.card{height:270px}.face .en{font-size:2.4rem}.face .pic{font-size:5rem}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.bcell.wrong{animation:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>What’s your <span>favorite subject?</span></h1>
+    <p class="sub">學校科目單字與句型練習：聽、說、翻閃示卡、做測驗、玩賓果。</p>
+  </header>
+
+  <div class="bar">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <label class="speed">發音速度
+      <select id="rate">
+        <option value="0.45">很慢</option>
+        <option value="0.6" selected>慢</option>
+        <option value="0.8">稍慢</option>
+        <option value="1">正常</option>
+      </select>
+    </label>
+  </div>
+  <div class="notice" id="nospeech" hidden>這個瀏覽器無法播放語音。請改用 Chrome、Edge 或 Safari，或使用「語音小助教」分頁的連結。</div>
+
+  <main>
+    <section class="panel" id="p-learn" role="tabpanel"></section>
+    <section class="panel" id="p-sb" role="tabpanel" hidden></section>
+    <section class="panel" id="p-cards" role="tabpanel" hidden></section>
+    <section class="panel" id="p-quiz" role="tabpanel" hidden></section>
+    <section class="panel" id="p-bingo" role="tabpanel" hidden></section>
+    <section class="panel" id="p-helper" role="tabpanel" hidden></section>
+  </main>
+</div>
+
+<script>
+const WORDS=[
+  {en:'art',zh:'美勞／美術',pic:'🎨',bg:'#ffe39a'},
+  {en:'Chinese',zh:'國語',pic:'📖',bg:'#d9d2f5'},
+  {en:'English',zh:'英語',pic:'🔤',bg:'#ffd5c2'},
+  {en:'math',zh:'數學',pic:'📐',bg:'#bfe3f2'},
+  {en:'music',zh:'音樂',pic:'🎹',bg:'#e3d4f7'},
+  {en:'PE',zh:'體育',pic:'🏀',bg:'#c9efc9'},
+  {en:'science',zh:'自然／科學',pic:'🔬',bg:'#c8e8f0'},
+  {en:'social studies',zh:'社會',pic:'🌏',bg:'#ffe39a'}
+];
+const Q="What’s your favorite subject?";
+const ans=w=>`My favorite subject is ${w.en}.`;
+const $=(s,r=document)=>r.querySelector(s);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- speech ---------- */
+let voice=null;const synth=window.speechSynthesis;
+function pickVoice(){if(!synth)return;const v=synth.getVoices().filter(x=>/^en/i.test(x.lang));
+  voice=v.find(x=>/en[-_]US/i.test(x.lang)&&/(Samantha|Google US|Aria|Jenny|Zira|Female)/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null}
+if(synth){pickVoice();synth.addEventListener?.('voiceschanged',pickVoice)}else $('#nospeech').hidden=false;
+function speak(text,mult=1){
+  if(!synth)return Promise.resolve();
+  synth.cancel();
+  return new Promise(res=>{
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US';if(voice)u.voice=voice;
+    u.rate=Math.max(.3,parseFloat($('#rate').value)*mult);u.pitch=1.05;
+    u.onend=u.onerror=()=>res();
+    synth.speak(u);
+  });
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- tabs ---------- */
+const TABS=[['learn','學習'],['sb','句型 B'],['cards','閃示卡'],['quiz','測驗'],['bingo','賓果'],['helper','語音小助教']];
+const tabsEl=$('#tabs');
+TABS.forEach(([id,label])=>{
+  const b=document.createElement('button');b.className='tab';b.role='tab';b.id='t-'+id;b.textContent=label;
+  b.setAttribute('aria-selected','false');b.onclick=()=>show(id);tabsEl.append(b)});
+function show(id,push=true){
+  TABS.forEach(([k])=>{$('#p-'+k).hidden=k!==id;$('#t-'+k).setAttribute('aria-selected',k===id)});
+  if(synth)synth.cancel();
+  if(push)try{history.replaceState(null,'','#'+id)}catch(e){}
+  if(id==='cards')renderCard();
+}
+
+/* ---------- learn ---------- */
+const sel={w:WORDS[2]};
+function buildLearn(){
+  const p=$('#p-learn');
+  p.innerHTML=`
+  <h2>句型</h2>
+  <p class="hint">按喇叭聽，再跟著大聲唸。</p>
+  <div class="sentence">
+    <div class="row"><button class="spk" data-say="q" aria-label="播放問句">🔊</button><span class="q">${Q}</span></div>
+    <div class="row"><button class="spk" data-say="a" aria-label="播放答句">🔊</button><span class="a">My favorite subject is <u id="blank">English</u>.</span></div>
+  </div>
+  <h2>單字</h2>
+  <p class="hint">按「聽」播放單字，按「句子」聽完整答句。</p>
+  <div class="grid" id="vgrid"></div>
+  <div class="practice">
+    <h3>問答練習</h3>
+    <p class="hint" style="margin-bottom:10px">選一個科目，聽完問句後，自己先回答，再聽正確答案。</p>
+    <div class="chips" id="chips"></div>
+    <p class="say" id="pq">${Q}</p>
+    <p class="say" id="pa">My favorite subject is <b>English</b>.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="primary" id="runqa">▶ 開始問答</button>
+      <button class="ghost" id="stopqa">停止</button>
+    </div>
+  </div>`;
+  const g=$('#vgrid');
+  WORDS.forEach(w=>{
+    const c=document.createElement('div');c.className='vcard';
+    c.innerHTML=`<span class="pic-wrap" style="background:${w.bg}"><span class="pic">${w.pic}</span></span>
+      <span class="en">${w.en}</span><span class="zh">${w.zh}</span>
+      <span class="btns"><button class="mini" data-w="${w.en}" data-m="word">🔊 聽</button><button class="mini" data-w="${w.en}" data-m="sent">句子</button></span>`;
+    g.append(c)});
+  const ch=$('#chips');
+  WORDS.forEach(w=>{const b=document.createElement('button');b.className='chip';b.textContent=w.en;
+    b.setAttribute('aria-pressed',w===sel.w);b.onclick=()=>{sel.w=w;[...ch.children].forEach(x=>x.setAttribute('aria-pressed',x===b));
+      $('#pa').innerHTML=`My favorite subject is <b>${w.en}</b>.`;$('#blank').textContent=w.en};ch.append(b)});
+  p.addEventListener('click',e=>{
+    const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.say==='q')speak(Q);
+    if(t.dataset.say==='a')speak(ans(sel.w));
+    if(t.dataset.m){const w=WORDS.find(x=>x.en===t.dataset.w);speak(t.dataset.m==='word'?w.en:ans(w))}
+  });
+  let run=0;
+  $('#runqa').onclick=async()=>{const id=++run;
+    await speak(Q);if(id!==run)return;await sleep(3500);if(id!==run)return;
+    await speak(ans(sel.w));};
+  $('#stopqa').onclick=()=>{run++;synth&&synth.cancel()};
+}
+
+
+/* ---------- sentence B ---------- */
+const sbSel={w:WORDS.find(x=>x.en==='science')};
+const mt={kids:[],sel:null,checked:false,pool:[]};
+function buildSB(){
+  const p=$('#p-sb');
+  p.innerHTML=`
+  <h2>句型 B：他的、她的</h2>
+  <p class="hint">問別人喜歡的科目時，用 his（他的）或 her（她的）。</p>
+  <div class="sentence">
+    <div class="sb-row"><span class="who">👦</span><button class="spk" data-s="hq" aria-label="播放">🔊</button><span class="q">What’s his favorite subject?</span></div>
+    <div class="sb-row"><span class="who">👦</span><button class="spk" data-s="ha" aria-label="播放">🔊</button><span class="a">His favorite subject is <u class="sbw">science</u>.</span></div>
+    <hr style="border:0;border-top:2px dotted var(--line);margin:10px 0">
+    <div class="sb-row"><span class="who">👧</span><button class="spk" data-s="sq" aria-label="播放">🔊</button><span class="q">What’s her favorite subject?</span></div>
+    <div class="sb-row"><span class="who">👧</span><button class="spk" data-s="sa" aria-label="播放">🔊</button><span class="a">Her favorite subject is <u class="sbw">science</u>.</span></div>
+  </div>
+  <div class="chips" id="sbchips"></div>
+
+  <h2 style="margin-top:26px">Listen and Match</h2>
+  <p class="hint">按數字旁的喇叭聽句子，再點下面的圖片。答對會鎖定，答錯會退回，再試一次。</p>
+  <div class="kids" id="kids"></div>
+  <div class="pool" id="pool"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button class="ghost" id="mnew">換一組</button><span id="mstat" style="font-weight:700"></span>
+  </div>
+
+  <div class="practice">
+    <h3>Grammar Focus 句型組合</h3>
+    <p class="hint" style="margin-bottom:10px">用下拉選單組出句子，再按喇叭聽聽看。換問句時，答句的人稱會自動配對。</p>
+    <div class="gf">
+      <div class="gfline"><button class="spk" id="gfq" aria-label="播放問句">🔊</button>What’s
+        <select id="sq1" aria-label="問句的人"><option>your</option><option>Kevin’s</option><option>Amy’s</option><option>their</option></select>
+        favorite subject?</div>
+      <div class="gfline"><button class="spk" id="gfa" aria-label="播放答句">🔊</button>
+        <select id="sa1" aria-label="答句的人"><option>My</option><option>Our</option><option>His</option><option>Her</option><option>Their</option></select>
+        favorite subject is
+        <select id="sa2" aria-label="科目">${WORDS.map(w=>`<option${w.en==='English'?' selected':''}>${w.en}</option>`).join('')}</select>.</div>
+      <div class="hint" id="gfhint" style="margin:0"></div>
+    </div>
+  </div>`;
+  const ch=$('#sbchips');
+  WORDS.forEach(w=>{const b=document.createElement('button');b.className='chip';b.textContent=w.en;
+    b.setAttribute('aria-pressed',w===sbSel.w);
+    b.onclick=()=>{sbSel.w=w;[...ch.children].forEach(x=>x.setAttribute('aria-pressed',x===b));p.querySelectorAll('.sbw').forEach(u=>u.textContent=w.en)};ch.append(b)});
+  p.querySelector('.sentence').addEventListener('click',e=>{
+    const t=e.target.closest('button');if(!t)return;const w=sbSel.w.en;
+    ({hq:()=>speak("What’s his favorite subject?"),ha:()=>speak(`His favorite subject is ${w}.`),
+      sq:()=>speak("What’s her favorite subject?"),sa:()=>speak(`Her favorite subject is ${w}.`)})[t.dataset.s]?.();
+  });
+  /* grammar builder */
+  const PAIR={'your':'My','Kevin’s':'His','Amy’s':'Her','their':'Their'};
+  const qs=()=>`What’s ${$('#sq1').value} favorite subject?`;
+  const as=()=>`${$('#sa1').value} favorite subject is ${$('#sa2').value}.`;
+  const hint=()=>{const ok=PAIR[$('#sq1').value]===$('#sa1').value||($('#sq1').value==='your'&&$('#sa1').value==='Our');
+    $('#gfhint').textContent=ok?'✓ 問句和答句的人稱配對正確。':'問句和答句說的是不同的人，再檢查看看。';
+    $('#gfhint').style.color=ok?'var(--good)':'var(--bad)'};
+  $('#sq1').onchange=()=>{$('#sa1').value=PAIR[$('#sq1').value];hint()};
+  $('#sa1').onchange=hint;
+  $('#gfq').onclick=()=>speak(qs());
+  $('#gfa').onclick=()=>speak(as());
+  $('#sa2').onchange=()=>{};
+  $('#sq1').value='Amy’s';$('#sa1').value='Her';hint();
+  /* match */
+  $('#mnew').onclick=newMatch;newMatch();
+}
+function kidLine(k,w){return `What’s ${hh(k)} favorite subject? ${HH(k)} favorite subject is ${w.en}.`}
+function newMatch(){
+  const ws=shuffle(WORDS).slice(0,6);
+  mt.kids=shuffle(KIDS).map((k,i)=>({...k,w:ws[i],got:null,done:false,bad:false}));mt.pool=shuffle(ws);mt.sel=0;mt.busy=false;
+  setStat('');renderMatch();
+}
+function setStat(t,c='var(--muted)'){const e=$('#mstat');e.textContent=t;e.style.color=c}
+function renderMatch(){
+  const kids=$('#kids');kids.innerHTML='';
+  mt.kids.forEach((k,i)=>{
+    const d=document.createElement('div');
+    d.className='kid'+(mt.sel===i&&!k.done?' sel':'')+(k.done?' ok':'')+(k.bad?' no':'');
+    d.innerHTML=`<span class="num"><button class="spk" style="width:36px;height:36px;font-size:1rem" aria-label="聽第 ${i+1} 題">🔊</button><b>${i+1}</b></span>
+      <span class="face2">${k.e}</span><span class="nm">${k.n}</span><span class="slot${k.got?' full':''}">${k.got?k.got.pic:''}</span>`;
+    d.querySelector('button').onclick=e=>{e.stopPropagation();if(mt.busy)return;if(!k.done)mt.sel=i;renderMatch();speak(kidLine(k,k.w))};
+    d.onclick=()=>{if(mt.busy||k.done)return;mt.sel=i;renderMatch()};
+    kids.append(d)});
+  const pool=$('#pool');pool.innerHTML='';
+  mt.pool.forEach(w=>{const b=document.createElement('button');
+    b.className=mt.kids.some(k=>k.done&&k.got===w)?'used':'';b.textContent=w.pic;b.setAttribute('aria-label',w.en);
+    b.onclick=()=>pickPic(w);pool.append(b)});
+}
+function pickPic(w){
+  if(mt.busy)return;
+  const k=mt.kids[mt.sel];
+  if(!k||k.done){setStat('先按喇叭聽句子，或點一位還沒配對的小朋友。');return}
+  if(mt.kids.some(x=>x.done&&x.got===w))return;
+  k.got=w;
+  if(w===k.w){
+    k.done=true;k.bad=false;
+    const n=mt.kids.filter(x=>x.done).length;
+    const next=mt.kids.findIndex(x=>!x.done);mt.sel=next<0?null:next;
+    renderMatch();
+    if(n===5){setStat('🎉 全部配對正確！','var(--good)');speak('Great job!')}
+    else{setStat(`答對了！已完成 ${n} / 5`,'var(--good)');speak(`${w.en}. Good!`)}
+  }else{
+    k.bad=true;mt.busy=true;renderMatch();
+    setStat('答錯了，再聽一次句子。','var(--bad)');
+    speak('Try again.');
+    setTimeout(()=>{k.got=null;k.bad=false;mt.busy=false;renderMatch()},1100);
+  }
+}
+
+/* ---------- flashcards ---------- */
+const fc={order:shuffle(WORDS.map((_,i)=>i)),i:0,known:new Set(),flip:false,auto:true};
+function buildCards(){
+  $('#p-cards').innerHTML=`
+  <h2>閃示卡</h2>
+  <p class="hint">看圖說單字，點卡片翻面確認答案。</p>
+  <div class="prog"><i id="fprog"></i></div>
+  <div class="fc-top"><span id="fcount"></span>
+    <label><input type="checkbox" id="fauto" checked> 翻面時自動發音</label></div>
+  <button class="card-btn" id="cardbtn" aria-label="翻面"><div class="card" id="card">
+    <div class="face front"><div class="pic" id="fpic"></div><div class="tap">點一下看答案</div></div>
+    <div class="face back"><div class="en" id="fen"></div><div class="zh" id="fzh"></div><div class="ex" id="fex"></div></div>
+  </div></button>
+  <div class="fc-actions">
+    <button class="ghost" id="fprev">← 上一張</button>
+    <button class="ghost" id="fsay">🔊 聽發音</button>
+    <button class="ghost" id="fnext">下一張 →</button>
+  </div>
+  <div class="fc-actions">
+    <button class="again" id="fagain">再練一次</button>
+    <button class="know" id="fknow">我會了 ✓</button>
+    <button class="ghost" id="freset">重新洗牌</button>
+  </div>`;
+  $('#cardbtn').onclick=flipCard;
+  $('#fsay').onclick=()=>speak(WORDS[fc.order[fc.i]].en);
+  $('#fprev').onclick=()=>go(-1);$('#fnext').onclick=()=>go(1);
+  $('#fknow').onclick=()=>{fc.known.add(fc.order[fc.i]);go(1)};
+  $('#fagain').onclick=()=>{fc.known.delete(fc.order[fc.i]);go(1)};
+  $('#freset').onclick=()=>{fc.order=shuffle(fc.order);fc.i=0;fc.known.clear();renderCard()};
+  $('#fauto').onchange=e=>fc.auto=e.target.checked;
+  document.addEventListener('keydown',e=>{
+    if($('#p-cards').hidden)return;
+    if(e.key===' '||e.key==='Enter'){if(document.activeElement.tagName==='BUTTON'&&document.activeElement.id!=='cardbtn')return;e.preventDefault();flipCard()}
+    if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+}
+function flipCard(){fc.flip=!fc.flip;$('#card').classList.toggle('flip',fc.flip);
+  if(fc.flip&&fc.auto)speak(WORDS[fc.order[fc.i]].en)}
+function go(d){fc.i=(fc.i+d+fc.order.length)%fc.order.length;renderCard()}
+function renderCard(){
+  fc.flip=false;$('#card').classList.remove('flip');
+  const w=WORDS[fc.order[fc.i]];
+  $('#fpic').textContent=w.pic;$('#fen').textContent=w.en;$('#fzh').textContent=w.zh;$('#fex').textContent=ans(w);
+  $('#fcount').textContent=`第 ${fc.i+1} / ${fc.order.length} 張　已會 ${fc.known.size} 張`;
+  $('#fprog').style.width=(fc.known.size/WORDS.length*100)+'%';
+}
+
+/* ---------- quiz ---------- */
+const KIDS=[{n:'Ben',g:'m',e:'👦'},{n:'Bella',g:'f',e:'👧'},{n:'Mia',g:'f',e:'👧'},{n:'Dan',g:'m',e:'👦'},{n:'Kay',g:'f',e:'👧'}];
+const hh=k=>k.g==='m'?'his':'her',HH=k=>k.g==='m'?'His':'Her';
+const QA=(q)=>q.t==='third'?`What’s ${hh(q.p)} favorite subject?`:Q;
+const AA=(q,o)=>q.t==='third'?`${HH(q.p)} favorite subject is ${o.en}.`:ans(o);
+const qz={mode:null,list:[],i:0,score:0,wrong:[],locked:false};
+const MODES={
+  vocab:{name:'詞彙測驗',desc:'聽單字、看圖片、看中文，選出正確的科目單字。',types:['listen','pic','zh']},
+  sent:{name:'句子測驗',desc:'聽問句和答句，選出正確的回答、圖片、填空單字，還有 his / her 的句子。',types:['sq','sa','blank','third']}
+};
+function quizMenu(){
+  $('#p-quiz').innerHTML=`<h2>測驗</h2><p class="hint">選一種測驗，每次 8 題。</p>
+  <div class="helpers">${Object.entries(MODES).map(([k,m])=>`<button class="helper" data-mode="${k}" style="text-align:left"><b>${m.name}</b><span>${m.desc}</span><em>開始 →</em></button>`).join('')}</div>`;
+  $('#p-quiz').querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.mode));
+}
+function makeQuiz(mode,words){
+  const T=MODES[mode].types,types=[];
+  while(types.length<words.length)types.push(...shuffle(T));
+  return shuffle(words).map((w,i)=>({w,t:types[i],p:shuffle(KIDS)[0],opts:shuffle([w,...shuffle(WORDS.filter(x=>x!==w)).slice(0,3)])}));
+}
+function startQuiz(mode,words=WORDS){
+  qz.mode=mode;qz.list=makeQuiz(mode,words);qz.i=0;qz.score=0;qz.wrong=[];renderQ();
+}
+function renderQ(){
+  const box=$('#p-quiz'),M=MODES[qz.mode];
+  if(qz.i>=qz.list.length){
+    const n=qz.list.length;
+    const msg=qz.score===n?'全對！太棒了！':qz.score>=n*.75?'很好，再練一下就更熟了。':'多聽幾次，再挑戰一次吧。';
+    box.innerHTML=`<h2>${M.name}結果</h2><div class="qbox result"><div class="score">${qz.score} / ${n}</div><p>${msg}</p>
+      ${qz.wrong.length?`<p>需要再練習：</p><ul>${qz.wrong.map(w=>`<li>${w.en}</li>`).join('')}</ul>`:''}
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      ${qz.wrong.length?'<button class="primary" id="qretry">只練錯的</button>':''}
+      <button class="${qz.wrong.length?'ghost':'primary'}" id="qagain">再考一次</button>
+      <button class="ghost" id="qmenu">換測驗</button></div></div>`;
+    $('#qagain').onclick=()=>startQuiz(qz.mode);
+    $('#qmenu').onclick=quizMenu;
+    if($('#qretry'))$('#qretry').onclick=()=>startQuiz(qz.mode,[...qz.wrong]);
+    return;
+  }
+  const q=qz.list[qz.i];qz.locked=false;
+  const big='style="width:72px;height:72px;font-size:2rem"';
+  let prompt='';
+  if(q.t==='listen')prompt=`<button class="spk" id="qplay" ${big} aria-label="播放">🔊</button><div class="t">聽一聽，選出聽到的科目</div>`;
+  if(q.t==='pic')prompt=`<div class="pic">${q.w.pic}</div><div class="t">這是哪一科？</div>`;
+  if(q.t==='zh')prompt=`<div class="t" style="font-size:2rem">${q.w.zh}</div><div class="t" style="color:var(--muted);font-size:1rem">選出英文單字</div>`;
+  if(q.t==='sq')prompt=`<div class="pic">${q.w.pic}</div><button class="spk" id="qplay" ${big} aria-label="播放">🔊</button><div class="t">${Q}<br><small style="font-weight:400;color:var(--muted)">選出正確的回答</small></div>`;
+  if(q.t==='sa')prompt=`<button class="spk" id="qplay" ${big} aria-label="播放">🔊</button><div class="t">聽一聽，Lily 喜歡哪一科？<br><small style="font-weight:400;color:var(--muted)">選出正確的圖片</small></div>`;
+  if(q.t==='blank')prompt=`<div class="pic">${q.w.pic}</div><div class="t">My favorite subject is <u style="text-decoration-thickness:3px;text-underline-offset:6px">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>.</div>`;
+  if(q.t==='third')prompt=`<div class="pic">${q.p.e} → ${q.w.pic}</div><button class="spk" id="qplay" ${big} aria-label="播放">🔊</button><div class="t">${QA(q)}<br><small style="font-weight:400;color:var(--muted)">${q.p.n} 喜歡左邊圖片的科目，選出正確的回答</small></div>`;
+  const label=o=>q.t==='sq'||q.t==='third'?AA(q,o):q.t==='sa'?`<span style="font-size:2.6rem;line-height:1">${o.pic}</span>`:o.en;
+  const opts=q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${label(o)}</button>`).join('');
+  box.innerHTML=`<h2>${M.name}</h2><div class="qbox">
+    <div class="qmeta"><span>第 ${qz.i+1} / ${qz.list.length} 題</span><span>得分 ${qz.score}</span></div>
+    <div class="qprompt">${prompt}</div><div class="opts">${opts}</div><div class="fb" id="fb"></div></div>`;
+  const play=()=>q.t==='listen'?speak(q.w.en):q.t==='sq'||q.t==='third'?speak(QA(q)):q.t==='sa'?speak(ans(q.w)):null;
+  if($('#qplay'))$('#qplay').onclick=play;
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b,q));
+  if(!$('#p-quiz').hidden&&(q.t==='listen'||q.t==='sq'||q.t==='sa'||q.t==='third'))setTimeout(play,250);
+}
+function pick(btn,q){
+  if(qz.locked)return;qz.locked=true;
+  const o=q.opts[+btn.dataset.i],ok=o===q.w;
+  document.querySelectorAll('#p-quiz .opt').forEach((b,i)=>{b.disabled=true;if(q.opts[i]===q.w)b.classList.add('ok')});
+  if(ok){qz.score++;$('#fb').style.color='var(--good)';$('#fb').textContent='答對了！'}
+  else{btn.classList.add('no');qz.wrong.push(q.w);$('#fb').style.color='var(--bad)';$('#fb').textContent=qz.mode==='sent'?`正確答案：${AA(q,q.w)}`:`答案是 ${q.w.en}`}
+  speak(qz.mode==='sent'?AA(q,q.w):q.w.en).then(()=>sleep(500)).then(()=>{if(qz.list[qz.i]===q){qz.i++;renderQ()}});
+}
+
+/* ---------- bingo ---------- */
+const bg={cells:[],marked:new Set([4]),target:null,done:false,lines:[]};
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function newBingo(){
+  const ws=shuffle(WORDS);bg.cells=[...ws.slice(0,4),null,...ws.slice(4)];
+  bg.marked=new Set([4]);bg.done=false;bg.called=new Set();
+  renderBingo();call();
+}
+function call(){
+  const left=bg.cells.map((c,i)=>c&&!bg.marked.has(i)?c:null).filter(Boolean);
+  if(!left.length){bg.target=null;return}
+  const pool=left.filter(w=>!bg.called.has(w.en));
+  bg.target=shuffle(pool.length?pool:left)[0];bg.called.add(bg.target.en);
+  $('#bcall').innerHTML=`Lily 說：<b>${ans(bg.target)}</b>`;
+  speak(ans(bg.target));
+}
+function renderBingo(){
+  $('#p-bingo').innerHTML=`<h2>賓果</h2>
+  <p class="hint">聽 Lily 的回答，點出她喜歡的科目。連成一條線就賓果！</p>
+  <div class="caller"><button class="spk" id="brepeat" aria-label="再聽一次">🔊</button>
+    <p id="bcall"></p><button class="ghost" id="bnew">新的一局</button></div>
+  <div class="bingo-grid" id="bgrid"></div><div class="bstatus" id="bstat"></div>`;
+  const g=$('#bgrid');
+  bg.cells.forEach((w,i)=>{
+    const b=document.createElement('button');
+    b.className='bcell'+(w?'':' free')+(bg.marked.has(i)&&w?' marked':'');
+    b.innerHTML=w?`<span class="pic">${w.pic}</span><span class="en">${w.en}</span>`:`<span class="pic">⭐</span><span class="en">Free</span>`;
+    if(w)b.onclick=()=>tapCell(i,b);else b.disabled=true;
+    g.append(b)});
+  $('#brepeat').onclick=()=>bg.target&&speak(ans(bg.target));
+  $('#bnew').onclick=newBingo;
+}
+function tapCell(i,b){
+  if(bg.done||bg.marked.has(i)||!bg.target)return;
+  const w=bg.cells[i];
+  if(w===bg.target){
+    bg.marked.add(i);b.classList.add('marked');
+    const lines=LINES.filter(l=>l.every(k=>bg.marked.has(k)));
+    $('#bstat').style.color='var(--good)';$('#bstat').textContent='對了！';
+    if(lines.length>bg.lines.length||lines.length){
+      lines.flat().forEach(k=>$('#bgrid').children[k].classList.add('line'));
+    }
+    if(lines.length&&!bg.done){bg.done=true;$('#bstat').textContent='🎉 Bingo！你連成一條線了！';
+      speak('Bingo! Good job!');return}
+    speak(bg.target.en).then(()=>sleep(300)).then(()=>{if(!bg.done)call()});
+  }else{
+    b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),350);
+    $('#bstat').style.color='var(--bad)';$('#bstat').textContent='再聽一次，仔細找找看。';
+    speak(ans(bg.target));
+  }
+}
+
+/* ---------- helpers ---------- */
+function buildHelper(){
+  $('#p-helper').innerHTML=`<h2>語音小助教</h2>
+  <p class="hint">開啟小助教，對著麥克風說說看，練習口說。連結會在新分頁開啟。</p>
+  <div class="helpers">
+    <a class="helper" href="https://smartspeaking.knsh.com.tw/?id=a09a93ec-2723-4d90-8be1-8ac431eb6373" target="_blank" rel="noopener">
+      <b>語音小助教 1</b><span>跟著說，讓 AI 聽聽你的發音。</span><em>開啟 →</em>
+      <span class="url">smartspeaking.knsh.com.tw/?id=a09a93ec…6373</span></a>
+    <a class="helper" href="https://smartspeaking.knsh.com.tw/?id=a09ab24d-e1cf-4550-ad0b-52e403ed5df1" target="_blank" rel="noopener">
+      <b>語音小助教 2</b><span>再換一組題目，繼續練習口說。</span><em>開啟 →</em>
+      <span class="url">smartspeaking.knsh.com.tw/?id=a09ab24d…5df1</span></a>
+  </div>`;
+}
+
+buildLearn();buildSB();buildCards();buildHelper();quizMenu();newBingoQuiet();
+function newBingoQuiet(){const ws=shuffle(WORDS);bg.cells=[...ws.slice(0,4),null,...ws.slice(4)];bg.called=new Set();bg.target=null;renderBingo();
+  $('#bcall').textContent='按「新的一局」開始，Lily 會用英文說出她喜歡的科目。';
+  $('#bnew').textContent='開始';$('#bnew').onclick=()=>{$('#bnew').textContent='新的一局';newBingo()}}
+const start=(location.hash||'').slice(1);
+show(TABS.some(t=>t[0]===start)?start:'learn',false);
+</script>
+
+</body></html>
